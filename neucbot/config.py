@@ -4,13 +4,17 @@ import shutil
 from neucbot.data.raw_jendl import RawJendlDataSource as JendlRaw
 from neucbot.data.raw_talys import RawTalysDataSource as TalysRaw
 from neucbot.data.slim_talys import TalysSlimDataSource as TalysSlim
+from neucbot.data.slim_jendl import JendlSlimDataSource as JendlSlim
 
 ALPHA_STEP = 0.01  # MeV
 
 DATA_SOURCE_REGISTRY = {
     "talys-raw": TalysRaw,
     "talys-slim": TalysSlim,
-    "jendl": JendlRaw,
+    "talys": TalysSlim,
+    "jendl-raw": JendlRaw,
+    "jendl-slim": JendlSlim,
+    "jendl": JendlSlim,
 }
 
 

@@ -14,6 +14,8 @@ from neucbot.data.raw_talys import (
 TALYS_OUT_JSON_PATH = "./Data/TalysSlim/TalysOut/"
 TALYS_NSPEC_JSON_PATH = "./Data/TalysSlim/NSpec/"
 
+UNPROCESSED_ELEMENTS = []
+
 
 class TalysPreprocessor:
     def __init__(self, element):
@@ -88,7 +90,7 @@ class TalysPreprocessor:
         print(talys_nspec_dir)
 
         if not os.path.exists(talys_nspec_dir):
-            UNPROCESSED_NSPEC_ELEMENTS.append(self.element + str(mass_number))
+            UNPROCESSED_ELEMENTS.append(self.element + str(mass_number))
             return
 
         with os.scandir(talys_nspec_dir) as files:
@@ -125,7 +127,7 @@ class TalysPreprocessor:
         talys_output_dir = self.talys_output_dir(mass_number)
 
         if not os.path.exists(talys_output_dir):
-            UNPROCESSED_NSPEC_ELEMENTS.append(self.element + str(mass_number))
+            UNPROCESSED_ELEMENTS.append(self.element + str(mass_number))
             return
 
         with os.scandir(talys_output_dir) as files:
