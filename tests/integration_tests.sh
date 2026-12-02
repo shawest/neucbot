@@ -1,296 +1,96 @@
 #!/bin/bash
 
-###################
-# Th232 ChainList #
-###################
+run_diff() {
+  TEST_FILE=$1
+  TARGET_FILE=$2
 
-echo
-echo "Running test..."
-echo "---------------------"
-echo "Materials/Acrylic.dat"
-echo "Chains/Th232Chain.dat"
-echo
+  diff $TEST_FILE $TARGET_FILE
 
-python3 ./neucbot.py -m Materials/Acrylic.dat -c Chains/Th232Chain.dat -o tmp-acrylic-th232-chain.txt
-diff tmp-acrylic-th232-chain.txt tests/integration_tests/acrylic-th232-chain.txt
+  if [ $? -eq 1 ]; then
+    echo
+    echo "Test failed" >&2
+    echo
+    rm $TEST_FILE
 
-# If the previous diff command generated any differences, the exit code will be 1
-# and this will be considered a test failure.
-if [ $? -eq 1 ]; then
+    exit 1
+  else
+    echo
+    echo "Test passed"
+    echo
+    rm $TEST_FILE
+  fi
+}
+
+run_alpha_test() {
+  MATERIAL=$1
+  ALPHALIST=$2
+  TEST_FILE=$3
+
+  shift 3
+
+  EXTRA_ARGS=("$@")
+
+  echo "Materials/$MATERIAL.dat"
+  echo "AlphaLists/$ALPHALIST.dat"
   echo
-  echo "Test failed" >&2
+
+  python3 ./neucbot.py -m Materials/$MATERIAL.dat -l AlphaLists/$ALPHALIST.dat -o tmp-test-file.txt $EXTRA_ARGS
+  run_diff tmp-test-file.txt tests/integration_tests/$TEST_FILE
+}
+
+run_chain_test() {
+  MATERIAL=$1
+  CHAIN=$2
+  TEST_FILE=$3
+
+  shift 3
+
+  EXTRA_ARGS=("$@")
+
+  echo "Materials/$MATERIAL.dat"
+  echo "Chains/$CHAIN.dat"
   echo
-  rm tmp-acrylic-th232-chain.txt
 
-  exit 1
-else
-  echo
-  echo "Test passed"
-  echo
-  rm tmp-acrylic-th232-chain.txt
-fi
+  python3 ./neucbot.py -m Materials/$MATERIAL.dat -c Chains/$CHAIN.dat -o tmp-test-file.txt $EXTRA_ARGS
+  run_diff tmp-test-file.txt tests/integration_tests/$TEST_FILE
+}
 
-##################
-# U235 ChainList #
-##################
+echo "###############################"
+echo "# ChainList Calculation Tests #"
+echo "###############################"
 
-echo
-echo "Running test..."
-echo "---------------------"
-echo "Materials/Acrylic.dat"
-echo "Chains/U235Chain.dat"
-echo
+run_chain_test "Acrylic" "Th232Chain" "acrylic-th232-chain.txt"
+run_chain_test "Acrylic" "U235Chain" "acrylic-u235-chain.txt"
+run_chain_test "Acrylic" "U238lowerChain" "acrylic-u238-chain.txt"
 
-python3 ./neucbot.py -m Materials/Acrylic.dat -c Chains/U235Chain.dat -o tmp-acrylic-u235-chain.txt
-diff tmp-acrylic-u235-chain.txt tests/integration_tests/acrylic-u235-chain.txt
 
-# If the previous diff command generated any differences, the exit code will be 1
-# and this will be considered a test failure.
-if [ $? -eq 1 ]; then
-  echo
-  echo "Test failed" >&2
-  echo
-  rm tmp-acrylic-u235-chain.txt
+echo "###############################"
+echo "# AlphaList Calculation Tests #"
+echo "###############################"
 
-  exit 1
-else
-  echo
-  echo "Test passed"
-  echo
-  rm tmp-acrylic-u235-chain.txt
-fi
+run_alpha_test "Acrylic" "Rn220Alphas" "acrylic-rn220-alphalist.txt"
+run_alpha_test "Acrylic" "Bi212Alphas" "acrylic-bi212-alphalist.txt"
+run_alpha_test "Copper" "Rn220Alphas" "copper-rn220-alphalist.txt"
 
-##################
-# U238 ChainList #
-##################
+echo "#################################"
+echo "# Energy Loss Calculation Tests #"
+echo "#################################"
 
-echo
-echo "Running test..."
-echo "---------------------"
-echo "Materials/Acrylic.dat"
-echo "Chains/U238Chain.dat"
-echo
+run_alpha_test "Acrylic" "Bi212Alphas" "acrylic-bi212-alphalist.txt" "--energy-loss"
+run_chain_test "Acrylic" "Th232Chain" "acrylic-th232-chain.txt" "--energy-loss"
 
-python3 ./neucbot.py -m Materials/Acrylic.dat -c Chains/U238lowerChain.dat -o tmp-acrylic-u238-chain.txt
-diff tmp-acrylic-u238-chain.txt tests/integration_tests/acrylic-u238-chain.txt
 
-# If the previous diff command generated any differences, the exit code will be 1
-# and this will be considered a test failure.
-if [ $? -eq 1 ]; then
-  echo
-  echo "Test failed" >&2
-  echo
-  rm tmp-acrylic-u238-chain.txt
+echo "##################"
+echo "# Raw Data Tests #"
+echo "##################"
 
-  exit 1
-else
-  echo
-  echo "Test passed"
-  echo
-  rm tmp-acrylic-u238-chain.txt
-fi
+run_alpha_test "Acrylic" "Bi212Alphas" "acrylic-bi212-alphalist.txt" "-d v2 --data-source talys-raw"
 
-###################
-# Rn220 AlphaList #
-###################
+echo "####################"
+echo "# JENDL Data Tests #"
+echo "####################"
 
-echo
-echo "Running test..."
-echo "---------------------"
-echo "Materials/Acrylic.dat"
-echo "AlphaLists/Rn220Alphas.dat"
-echo
-
-python3 ./neucbot.py -m Materials/Acrylic.dat -l AlphaLists/Rn220Alphas.dat -o tmp-acrylic-rn220-alphalist.txt
-diff tmp-acrylic-rn220-alphalist.txt tests/integration_tests/acrylic-rn220-alphalist.txt
-
-if [ $? -eq 1 ]; then
-  echo
-  echo "Test failed" >&2
-  echo
-  rm tmp-acrylic-rn220-alphalist.txt
-
-  exit 1
-else
-  echo
-  echo "Test passed"
-  echo
-  rm tmp-acrylic-rn220-alphalist.txt
-fi
-
-###################
-# Bi212 AlphaList #
-###################
-
-echo
-echo "Running test..."
-echo "---------------------"
-echo "Materials/Acrylic.dat"
-echo "AlphaLists/Bi212Alphas.dat"
-echo
-
-python3 ./neucbot.py -m Materials/Acrylic.dat -l AlphaLists/Bi212Alphas.dat -o tmp-acrylic-bi212-alphalist.txt
-diff tmp-acrylic-bi212-alphalist.txt tests/integration_tests/acrylic-bi212-alphalist.txt
-
-if [ $? -eq 1 ]; then
-  echo
-  echo "Test failed" >&2
-  echo
-  rm tmp-acrylic-bi212-alphalist.txt
-
-  exit 1
-else
-  echo
-  echo "Test passed"
-  echo
-  rm tmp-acrylic-bi212-alphalist.txt
-fi
-
-############################
-# Rn220 + Copper AlphaList #
-############################
-
-# This test was introduced when removing the duplicated max alpha energy from
-# the start of the condensed alpha list.
-echo
-echo "Running test..."
-echo "---------------------"
-echo "Materials/Copper.dat"
-echo "AlphaLists/Rn220Alphas.dat"
-echo
-
-python3 ./neucbot.py -m Materials/Copper.dat -l AlphaLists/Rn220Alphas.dat -o tmp-copper-rn220-alphalist.txt
-diff tmp-copper-rn220-alphalist.txt tests/integration_tests/copper-rn220-alphalist.txt
-
-if [ $? -eq 1 ]; then
-  echo
-  echo "Test failed" >&2
-  echo
-  rm tmp-copper-rn220-alphalist.txt
-
-  exit 1
-else
-  echo
-  echo "Test passed"
-  echo
-  rm tmp-copper-rn220-alphalist.txt
-fi
-
-#############################################
-# Bi212 AlphaList - Energy Loss Calculation #
-#############################################
-
-echo
-echo "Running test with full energy loss computation..."
-echo "-------------------------------------------------"
-echo "Materials/Acrylic.dat"
-echo "AlphaLists/Bi212Alphas.dat"
-echo
-
-python3 ./neucbot.py -m Materials/Acrylic.dat -l AlphaLists/Bi212Alphas.dat -o tmp-acrylic-bi212-energy-loss-alphalist.txt --energy-loss
-diff tmp-acrylic-bi212-energy-loss-alphalist.txt tests/integration_tests/acrylic-bi212-alphalist.txt
-
-if [ $? -eq 1 ]; then
-  echo
-  echo "Test failed" >&2
-  echo
-  rm tmp-acrylic-bi212-energy-loss-alphalist.txt
-
-  exit 1
-else
-  echo
-  echo "Test passed"
-  echo
-  rm tmp-acrylic-bi212-energy-loss-alphalist.txt
-fi
-
-#############################################
-# Th232 ChainList - Energy Loss Calculation #
-#############################################
-
-echo
-echo "Running test with full energy loss computation..."
-echo "-------------------------------------------------"
-echo "Materials/Acrylic.dat"
-echo "Chains/Th232Chain.dat"
-echo
-
-python3 ./neucbot.py -m Materials/Acrylic.dat -c Chains/Th232Chain.dat -o tmp-acrylic-th232-chain-energy-loss.txt --energy-loss
-diff tmp-acrylic-th232-chain-energy-loss.txt tests/integration_tests/acrylic-th232-chain.txt
-
-# If the previous diff command generated any differences, the exit code will be 1
-# and this will be considered a test failure.
-if [ $? -eq 1 ]; then
-  echo
-  echo "Test failed" >&2
-  echo
-  rm tmp-acrylic-th232-chain-energy-loss.txt
-
-  exit 1
-else
-  echo
-  echo "Test passed"
-  echo
-  rm tmp-acrylic-th232-chain-energy-loss.txt
-fi
-
-##############################
-# Bi212 AlphaList - Raw Data #
-##############################
-
-echo
-echo "Running test with raw data..."
-echo "-----------------------------"
-echo "Materials/Acrylic.dat"
-echo "AlphaLists/Bi212Alphas.dat"
-echo "DATA SOURCE: talys-raw"
-echo
-
-python3 ./neucbot.py -m Materials/Acrylic.dat -l AlphaLists/Bi212Alphas.dat -d v2 -o tmp-acrylic-bi212-alphalist.txt --data-source talys-raw
-diff tmp-acrylic-bi212-alphalist.txt tests/integration_tests/acrylic-bi212-alphalist.txt
-
-if [ $? -eq 1 ]; then
-  echo
-  echo "Test failed" >&2
-  echo
-  rm tmp-acrylic-bi212-alphalist.txt
-
-  exit 1
-else
-  echo
-  echo "Test passed"
-  echo
-  rm tmp-acrylic-bi212-alphalist.txt
-fi
-
-################################
-# Bi212 AlphaList - JENDL Data #
-################################
-
-echo
-echo "Running test with JENDL data..."
-echo "-------------------------------"
-echo "Materials/Acrylic.dat"
-echo "AlphaLists/Bi212Alphas.dat"
-echo "DATA SOURCE: jendl-raw"
-echo
-
-python3 ./neucbot.py -m Materials/Acrylic.dat -l AlphaLists/Bi212Alphas.dat -o tmp-acrylic-bi212-alphalist.txt --data-source jendl
-diff tmp-acrylic-bi212-alphalist.txt tests/integration_tests/acrylic-bi212-alphalist-jendl.txt
-
-if [ $? -eq 1 ]; then
-  echo
-  echo "Test failed" >&2
-  echo
-  rm tmp-acrylic-bi212-alphalist.txt
-
-  exit 1
-else
-  echo
-  echo "Test passed"
-  echo
-  rm tmp-acrylic-bi212-alphalist.txt
-fi
+run_alpha_test "Acrylic" "Bi212Alphas" "acrylic-bi212-alphalist-jendl.txt" "--data-source jendl"
 
 ############################
 # TALYS Recalculation Test #
