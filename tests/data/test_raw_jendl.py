@@ -3,9 +3,9 @@ import pytest
 from unittest import TestCase
 from unittest.mock import call, mock_open, patch
 
-from neucbot.data.raw_jendl import (
-    RawJendlDataSource,
-)
+from neucbot.data.raw_jendl import RawJendlDataSource
+from neucbot.data.slim_talys import TalysSlimDataSource
+from neucbot import utils
 
 
 class TestRawJendlDataSource(TestCase):
@@ -49,11 +49,15 @@ class TestRawJendlDataSource(TestCase):
             6.77
         )
 
+    @patch.object(TalysSlimDataSource, "cross_section", return_value=1.0e-28)
     @patch("builtins.hasattr", return_value=False)
-    def test_cross_section_missing_cross_sections(self, mock_hasattr):
-        assert self.data_source.cross_section(1.05) == 0.0
+    def test_cross_section_missing_cross_sections_talys_fallback(
+        self, mock_hasattr, mock_cross_section
+    ):
+        assert self.data_source.cross_section(1.05) == 1.0e-28
 
         mock_hasattr.assert_called()
+        mock_cross_section.assert_has_calls([call(1.05)])
 
     # RawJendlDataSource#nspectra
     @patch("os.path.exists", return_value=True)
@@ -64,11 +68,17 @@ class TestRawJendlDataSource(TestCase):
         assert spectra.get(100) == 0.0
         assert spectra.get(2500) == pytest.approx(1.631442e-30)
 
+    @patch.object(
+        TalysSlimDataSource, "nspectra", return_value=utils.Histogram({100.0: 5.0e-33})
+    )
     @patch("os.path.exists", return_value=False)
-    def test_nspectra_missing_spectra_file(self, mock_exists):
-        assert self.data_source.nspectra(1.05).to_dict() == {}
+    def test_nspectra_missing_spectra_file_talys_fallback(
+        self, mock_exists, mock_nspectra
+    ):
+        assert self.data_source.nspectra(1.05).to_dict() == {100.0: 5.0e-33}
 
         mock_exists.assert_has_calls([call("./tests/data/JendlOut/MT4/outputE1.0500")])
+        mock_nspectra.assert_has_calls([call(1.05)])
 
     # RawJendlDataSource#download_data
     @patch.object(RawJendlDataSource, "set_cross_sections")

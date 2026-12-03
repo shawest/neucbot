@@ -39,26 +39,28 @@ class TestTalysSlimDataSource(TestCase):
 
     # TalysSlimDataSource#cross_section
     @patch("json.load", return_value=ALPHA_TO_CROSS_SECTIONS)
-    def test_cross_section(self, mock_load):
+    @patch("os.path.exists", return_value=True)
+    def test_cross_section(self, mock_exists, mock_load):
         with patch("builtins.open", mock_open()):
             for alpha, cross_section in ALPHA_TO_CROSS_SECTIONS.items():
                 assert self.data_source.cross_section(alpha) == cross_section
 
-    @patch("json.load", return_value={})
-    def test_cross_section_energy_not_found(self, mock_load):
+    @patch("os.path.exists", return_value=False)
+    def test_cross_section_energy_not_found(self, mock_exists):
         with patch("builtins.open", mock_open()):
             assert self.data_source.cross_section(1.0) == 0
 
     # TalysSlimDataSource#nspectra
     @patch("json.load", return_value=ALPHA_TO_NSPECTRA)
-    def test_nspectra(self, mock_load):
+    @patch("os.path.exists", return_value=True)
+    def test_nspectra(self, mock_exists, mock_load):
         with patch("builtins.open", mock_open()):
             assert self.data_source.nspectra(1.0).to_dict() == ALPHA_TO_NSPECTRA.get(
                 1.0
             )
 
-    @patch("json.load", return_value={})
-    def test_nspectra_energy_not_found(self, mock_load):
+    @patch("os.path.exists", return_value=False)
+    def test_nspectra_energy_not_found(self, mock_exists):
         with patch("builtins.open", mock_open()):
             assert self.data_source.nspectra(1.0).to_dict() == {}
 
@@ -105,15 +107,25 @@ class TestTalysSlimDataSource(TestCase):
     # ----------------------------------------
     # TalysSlimDataSource#talys_outputs
     @patch("json.load", return_value=ALPHA_TO_CROSS_SECTIONS)
-    def test_talys_outputs(self, mock_load):
+    @patch("os.path.exists", return_value=True)
+    def test_talys_outputs(self, mock_exists, mock_load):
         with patch("builtins.open", mock_open()):
             assert self.data_source.talys_outputs == ALPHA_TO_CROSS_SECTIONS
 
+    @patch("os.path.exists", return_value=False)
+    def test_talys_outputs_file_not_found(self, mock_exists):
+        assert self.data_source.talys_outputs == {}
+
     # TalysSlimDataSource#talys_nspec
     @patch("json.load", return_value=ALPHA_TO_NSPECTRA)
-    def test_talys_nspec(self, mock_load):
+    @patch("os.path.exists", return_value=True)
+    def test_talys_nspec(self, mock_exists, mock_load):
         with patch("builtins.open", mock_open()):
             assert self.data_source.talys_outputs == ALPHA_TO_NSPECTRA
+
+    @patch("os.path.exists", return_value=False)
+    def test_talys_nspec_file_not_found(self, mock_exists):
+        assert self.data_source.talys_nspec == {}
 
     # TalysSlimDataSource#transform_keys
     def test_transform_keys(self):

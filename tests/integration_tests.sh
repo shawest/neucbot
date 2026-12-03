@@ -70,6 +70,7 @@ echo "###############################"
 
 run_alpha_test "Acrylic" "Rn220Alphas" "acrylic-rn220-alphalist.txt"
 run_alpha_test "Acrylic" "Bi212Alphas" "acrylic-bi212-alphalist.txt"
+run_alpha_test "Brass" "Bi212Alphas" "brass-bi212-alphalist.txt"
 run_alpha_test "Copper" "Rn220Alphas" "copper-rn220-alphalist.txt"
 
 echo "#################################"
@@ -80,50 +81,33 @@ run_alpha_test "Acrylic" "Bi212Alphas" "acrylic-bi212-alphalist.txt" "--energy-l
 run_chain_test "Acrylic" "Th232Chain" "acrylic-th232-chain.txt" "--energy-loss"
 
 
-echo "##################"
-echo "# Raw Data Tests #"
-echo "##################"
+echo "########################"
+echo "# TALYS Raw Data Tests #"
+echo "########################"
 
 run_alpha_test "Acrylic" "Bi212Alphas" "acrylic-bi212-alphalist.txt" "-d v2 --data-source talys-raw"
 
-echo "Running test with JENDL data..."
-echo "-------------------------------"
-echo "Materials/Acrylic.dat"
-echo "AlphaLists/Bi212Alphas.dat"
-echo "DATA SOURCE: jendl-slim"
-echo
+echo "########################"
+echo "# JENDL Raw Data Tests #"
+echo "########################"
 
+run_alpha_test "Acrylic" "Bi212Alphas" "acrylic-bi212-alphalist-jendl.txt" "--data-source jendl-raw"
 
-run_alpha_test "Acrylic" "Bi212Alphas" "acrylic-bi212-alphalist-jendl.txt" "--data-source jendl"
+# This test captures the fallback to TALYS data if JENDL data is not available
+# Brass consists of Cu and Zn, which don't have JENDL data. With no TALYS fallback,
+# the output would be all zeros. This validates that non-zero output
+run_alpha_test "Brass" "Bi212Alphas" "brass-bi212-alphalist.txt" "--data-source jendl-raw"
 
-####################################
-# Bi212 AlphaList - JENDL Raw Data #
-####################################
+echo "#########################"
+echo "# JENDL Slim Data Tests #"
+echo "#########################"
 
-echo
-echo "Running test with JENDL raw data..."
-echo "-------------------------------"
-echo "Materials/Acrylic.dat"
-echo "AlphaLists/Bi212Alphas.dat"
-echo "DATA SOURCE: jendl-raw"
-echo
+run_alpha_test "Acrylic" "Bi212Alphas" "acrylic-bi212-alphalist-jendl.txt" "--data-source jendl-slim"
 
-python3 ./neucbot.py -m Materials/Acrylic.dat -l AlphaLists/Bi212Alphas.dat -o tmp-acrylic-bi212-alphalist.txt --data-source jendl-raw
-diff tmp-acrylic-bi212-alphalist.txt tests/integration_tests/acrylic-bi212-alphalist-jendl.txt
-
-if [ $? -eq 1 ]; then
-  echo
-  echo "Test failed" >&2
-  echo
-  rm tmp-acrylic-bi212-alphalist.txt
-
-  exit 1
-else
-  echo
-  echo "Test passed"
-  echo
-  rm tmp-acrylic-bi212-alphalist.txt
-fi
+# This test captures the fallback to TALYS data if JENDL data is not available
+# Brass consists of Cu and Zn, which don't have JENDL data. With no TALYS fallback,
+# the output would be all zeros. This validates that non-zero output
+run_alpha_test "Brass" "Bi212Alphas" "brass-bi212-alphalist.txt" "--data-source jendl-slim"
 
 ############################
 # TALYS Recalculation Test #

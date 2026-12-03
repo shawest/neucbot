@@ -7,6 +7,7 @@ from bisect import bisect
 
 from neucbot import utils
 from neucbot.data.data_source import NeucbotDataSource
+from neucbot.data.slim_talys import TalysSlimDataSource
 
 mb_to_cm2 = 1.0e-27
 MeV_to_keV = 1.0e3
@@ -27,10 +28,12 @@ class RawJendlDataSource(NeucbotDataSource):
         )
 
         self.ensure_dirs_exist()
+        self.talys_fallback = TalysSlimDataSource(self.element, self.mass_number)
 
     def cross_section(self, rounded_alpha_energy):
+        # Fallback to TALYS if no JENDL data present for this element
         if not hasattr(self, "cross_sections"):
-            return 0
+            return self.talys_fallback.cross_section(rounded_alpha_energy)
 
         # This if statement would be captured by the else block, but can improve
         # performance slightly by skipping the binary search
@@ -49,8 +52,9 @@ class RawJendlDataSource(NeucbotDataSource):
     def nspectra(self, rounded_alpha_energy):
         output_file_path = self.output_file(rounded_alpha_energy)
 
+        # Fallback to TALYS if no JENDL data present for this element
         if not os.path.exists(output_file_path):
-            return utils.Histogram()
+            return self.talys_fallback.nspectra(rounded_alpha_energy)
 
         output_file = open(output_file_path)
         spectra = {}
@@ -81,6 +85,8 @@ class RawJendlDataSource(NeucbotDataSource):
             )
 
         self.set_cross_sections()
+
+        self.talys_fallback.download_data()
 
     def allows_talys_calculation(self):
         return False
