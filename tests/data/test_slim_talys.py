@@ -105,15 +105,25 @@ class TestTalysSlimDataSource(TestCase):
     # ----------------------------------------
     # TalysSlimDataSource#talys_outputs
     @patch("json.load", return_value=ALPHA_TO_CROSS_SECTIONS)
-    def test_talys_outputs(self, mock_load):
+    @patch("os.path.exists", return_value=True)
+    def test_talys_outputs(self, mock_exists, mock_load):
         with patch("builtins.open", mock_open()):
             assert self.data_source.talys_outputs == ALPHA_TO_CROSS_SECTIONS
 
+    @patch("os.path.exists", return_value=False)
+    def test_talys_outputs_file_not_found(self, mock_exists):
+        assert self.data_source.talys_outputs == {}
+
     # TalysSlimDataSource#talys_nspec
     @patch("json.load", return_value=ALPHA_TO_NSPECTRA)
-    def test_talys_nspec(self, mock_load):
+    @patch("os.path.exists", return_value=True)
+    def test_talys_nspec(self, mock_exists, mock_load):
         with patch("builtins.open", mock_open()):
             assert self.data_source.talys_outputs == ALPHA_TO_NSPECTRA
+
+    @patch("os.path.exists", return_value=False)
+    def test_talys_nspec_file_not_found(self, mock_exists):
+        assert self.data_source.talys_nspec == {}
 
     # TalysSlimDataSource#transform_keys
     def test_transform_keys(self):

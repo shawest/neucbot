@@ -60,6 +60,10 @@ class TalysSlimDataSource(NeucbotDataSource):
         output_file_path = os.path.join(
             self.base_dir, "TalysOut", self.element, f"{self.mass_number}.json"
         )
+
+        if not os.path.exists(output_file_path):
+            return {}
+
         with open(output_file_path) as output_file:
             return json.load(output_file, object_hook=self.transform_keys)
 
@@ -68,6 +72,10 @@ class TalysSlimDataSource(NeucbotDataSource):
         spectra_file_path = os.path.join(
             self.base_dir, "NSpec", self.element, f"{self.mass_number}.json"
         )
+
+        if not os.path.exists(spectra_file_path):
+            return {}
+
         with open(spectra_file_path) as spectra_file:
             return json.load(spectra_file, object_hook=self.transform_keys)
 

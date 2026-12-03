@@ -29,14 +29,14 @@ class JendlSlimDataSource(NeucbotDataSource):
 
     def cross_section(self, rounded_alpha_energy):
         if outputs := self.jendl_outputs:
-            return outputs.get(rounded_alpha_energy)
+            return outputs.get(rounded_alpha_energy, 0)
         else:
             # Fallback to TALYS if no JENDL data present for this element
             return self.talys_fallback.cross_section(rounded_alpha_energy)
 
     def nspectra(self, rounded_alpha_energy):
         if nspec := self.jendl_nspec:
-            return utils.Histogram(nspec.get(rounded_alpha_energy))
+            return utils.Histogram(nspec.get(rounded_alpha_energy, {}))
         else:
             # Fallback to TALYS if no JENDL data present for this element
             return self.talys_fallback.nspectra(rounded_alpha_energy)

@@ -77,9 +77,11 @@ class TestJendlSlimDataSource(TestCase):
         return_value=Histogram(ALPHA_TO_NSPECTRA.get(1.0)),
     )
     @patch("os.path.exists", return_value=False)
-    def test_nspectra_energy_not_found(self, mock_exists, mock_nspectra):
+    def test_nspectra_energy_not_found_talys_fallback(self, mock_exists, mock_nspectra):
         with patch("builtins.open", mock_open()):
-            assert self.data_source.nspectra(1.0).to_dict() == {}
+            assert self.data_source.nspectra(1.0).to_dict() == ALPHA_TO_NSPECTRA.get(
+                1.0
+            )
 
     @patch.object(TalysSlimDataSource, "nspectra", return_value=Histogram())
     @patch("os.path.exists", return_value=False)
@@ -145,7 +147,7 @@ class TestJendlSlimDataSource(TestCase):
     @patch("json.load", return_value=ALPHA_TO_NSPECTRA)
     def test_jendl_nspec(self, mock_load):
         with patch("builtins.open", mock_open()):
-            assert self.data_source.jendl_outputs == ALPHA_TO_NSPECTRA
+            assert self.data_source.jendl_nspec == ALPHA_TO_NSPECTRA
 
     # JendlSlimDataSource#transform_keys
     def test_transform_keys(self):
