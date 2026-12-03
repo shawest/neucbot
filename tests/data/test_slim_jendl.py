@@ -139,13 +139,15 @@ class TestJendlSlimDataSource(TestCase):
     # ----------------------------------------
     # JendlSlimDataSource#jendl_outputs
     @patch("json.load", return_value=ALPHA_TO_CROSS_SECTIONS)
-    def test_jendl_outputs(self, mock_load):
+    @patch("os.path.exists", return_value=True)
+    def test_jendl_outputs(self, mock_exists, mock_load):
         with patch("builtins.open", mock_open()):
             assert self.data_source.jendl_outputs == ALPHA_TO_CROSS_SECTIONS
 
     # JendlSlimDataSource#jendl_nspec
     @patch("json.load", return_value=ALPHA_TO_NSPECTRA)
-    def test_jendl_nspec(self, mock_load):
+    @patch("os.path.exists", return_value=True)
+    def test_jendl_nspec(self, mock_exists, mock_load):
         with patch("builtins.open", mock_open()):
             assert self.data_source.jendl_nspec == ALPHA_TO_NSPECTRA
 
