@@ -88,7 +88,9 @@ class NeucbotRunner:
             alpha_energy_steps, material_composition
         )
 
-        for [alpha_energy, intensity] in tqdm(alpha_list.alphas):
+        alphas = alpha_list.alphas if self.config.json else tqdm(alpha_list.alphas)
+
+        for [alpha_energy, intensity] in alphas:
             rounded_alpha_energy = utils.round_half_up(alpha_energy)
             scaled_intensity = intensity / 100.0
 
